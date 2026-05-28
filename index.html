@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICED — On My Wrist</title>
+<meta name="description" content="ICED. Premium cooling wristbands for London summers. Soak, wear, stay cold. Stay cool, look cooler.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0c0c0d;
+    --ink-soft:#15151a;
+    --steel:#8b9095;
+    --steel-dim:#5b6064;
+    --frost:#e8eef0;
+    --chrome-1:#ffffff;
+    --chrome-2:#cdd4d8;
+    --chrome-3:#9aa2a8;
+    --line:rgba(232,238,240,0.14);
+    --line-soft:rgba(232,238,240,0.07);
+    --accent:#bfd9dd;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--frost);
+    font-family:'Jost',sans-serif;
+    font-weight:300;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .serif{font-family:'Cormorant Garamond',serif;}
+  .chrome{
+    background:linear-gradient(170deg,var(--chrome-1) 0%,var(--chrome-2) 46%,var(--chrome-3) 56%,#eef2f4 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:transparent;
+  }
+  ::selection{background:var(--accent);color:var(--ink);}
+
+  /* ---------- frost crystal mark ---------- */
+  .crystal{display:inline-block;vertical-align:middle;}
+  .crystal line{stroke:var(--accent);stroke-width:1;stroke-linecap:round;opacity:.85;}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 7vw;
+    background:rgba(12,12,13,0);
+    transition:background .5s ease,padding .5s ease,border-color .5s ease;
+    border-bottom:1px solid transparent;
+  }
+  nav.scrolled{
+    background:rgba(12,12,13,0.82);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:14px 7vw;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .brand{font-family:'Cormorant Garamond',serif;font-size:1.6rem;letter-spacing:.42em;font-weight:500;padding-left:.42em;}
+  .nav-links{display:flex;gap:42px;list-style:none;}
+  .nav-links a{
+    color:var(--steel);text-decoration:none;font-size:.74rem;
+    letter-spacing:.28em;text-transform:uppercase;transition:color .3s;
+  }
+  .nav-links a:hover{color:var(--frost);}
+  .nav-toggle{display:none;background:none;border:none;color:var(--frost);font-size:1.4rem;cursor:pointer;}
+
+  /* ---------- hero ---------- */
+  header{
+    min-height:100vh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+    position:relative;padding:0 6vw;
+  }
+  .hero-glow{
+    position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);
+    width:min(70vw,640px);height:min(70vw,640px);
+    background:radial-gradient(circle,rgba(191,217,221,0.10) 0%,rgba(191,217,221,0) 68%);
+    pointer-events:none;z-index:0;
+  }
+  .hero-frame{
+    position:relative;z-index:2;
+    border:1px solid var(--line);padding:6vh 8vw;
+    animation:fadeUp 1.3s cubic-bezier(.16,1,.3,1) both;
+  }
+  .hero-frame::before,.hero-frame::after{
+    content:"";position:absolute;width:9px;height:9px;
+    border-color:var(--accent);border-style:solid;opacity:.7;
+  }
+  .hero-frame::before{top:-1px;left:-1px;border-width:1px 0 0 1px;}
+  .hero-frame::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0;}
+  .eyebrow{
+    font-size:.72rem;letter-spacing:.5em;text-transform:uppercase;
+    color:var(--steel);margin-bottom:26px;padding-left:.5em;
+    animation:fadeUp 1.3s .15s cubic-bezier(.16,1,.3,1) both;
+  }
+  h1.logo{
+    font-family:'Cormorant Garamond',serif;font-weight:400;
+    font-size:clamp(4.4rem,17vw,11rem);line-height:.9;
+    letter-spacing:.14em;padding-left:.14em;
+    animation:fadeUp 1.3s .1s cubic-bezier(.16,1,.3,1) both;
+  }
+  .tagline{
+    margin-top:24px;font-size:clamp(.8rem,2.4vw,1.05rem);
+    letter-spacing:.34em;text-transform:uppercase;color:var(--steel);
+    animation:fadeUp 1.3s .3s cubic-bezier(.16,1,.3,1) both;
+  }
+  .hero-rule{
+    width:54px;height:1px;background:var(--accent);opacity:.5;
+    margin:34px auto 0;
+    animation:fadeUp 1.3s .4s cubic-bezier(.16,1,.3,1) both;
+  }
+  .scroll-cue{
+    position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+    font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;color:var(--steel-dim);
+    z-index:2;animation:pulse 2.6s ease-in-out infinite;
+  }
+
+  /* ---------- sections ---------- */
+  section{padding:13vh 7vw;position:relative;}
+  .sec-label{
+    font-size:.68rem;letter-spacing:.46em;text-transform:uppercase;
+    color:var(--steel-dim);margin-bottom:30px;display:flex;align-items:center;gap:16px;
+  }
+  .sec-label::before{content:"";width:30px;height:1px;background:var(--steel-dim);}
+  h2{
+    font-family:'Cormorant Garamond',serif;font-weight:300;
+    font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.08;letter-spacing:.02em;
+    margin-bottom:28px;
+  }
+  .lede{font-size:1.05rem;color:var(--steel);max-width:46ch;font-weight:300;}
+
+  /* ---------- product ---------- */
+  .product{
+    display:grid;grid-template-columns:1.1fr 1fr;gap:7vw;align-items:center;
+    border-top:1px solid var(--line-soft);
+  }
+  .product-visual{
+    aspect-ratio:4/5;position:relative;
+    background:linear-gradient(150deg,#1b1b20,#0c0c0d 70%);
+    border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .product-visual .ring{
+    width:46%;aspect-ratio:1;border-radius:50%;
+    border:1px solid var(--chrome-3);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .product-visual .ring::after{
+    content:"";position:absolute;inset:7px;border-radius:50%;
+    border:1px solid var(--line);
+  }
+  .product-visual .mono{
+    font-family:'Cormorant Garamond',serif;font-size:3.4rem;letter-spacing:.05em;
+  }
+  .photo-note{
+    position:absolute;bottom:14px;left:0;right:0;text-align:center;
+    font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--steel-dim);
+  }
+  .product-info h3{
+    font-family:'Cormorant Garamond',serif;font-weight:400;
+    font-size:2.4rem;letter-spacing:.04em;margin-bottom:8px;
+  }
+  .product-info .sub{font-size:.76rem;letter-spacing:.3em;text-transform:uppercase;color:var(--steel);margin-bottom:26px;}
+  .price{font-family:'Cormorant Garamond',serif;font-size:2rem;margin-bottom:8px;}
+  .price small{font-size:.7rem;letter-spacing:.24em;color:var(--steel);text-transform:uppercase;display:block;margin-top:4px;font-family:'Jost',sans-serif;}
+  .specs{list-style:none;margin:30px 0;border-top:1px solid var(--line-soft);}
+  .specs li{
+    display:flex;justify-content:space-between;gap:20px;
+    padding:13px 0;border-bottom:1px solid var(--line-soft);
+    font-size:.82rem;letter-spacing:.04em;
+  }
+  .specs li span:first-child{color:var(--steel);text-transform:uppercase;letter-spacing:.18em;font-size:.7rem;}
+  .specs li span:last-child{color:var(--frost);text-align:right;}
+
+  .buy{
+    display:inline-flex;align-items:center;justify-content:center;gap:14px;
+    width:100%;padding:20px 32px;margin-top:8px;
+    background:linear-gradient(170deg,#f4f7f8,#c4cbcf 55%,#e8ecee);
+    color:var(--ink);border:none;cursor:pointer;
+    font-family:'Jost',sans-serif;font-size:.78rem;font-weight:500;
+    letter-spacing:.32em;text-transform:uppercase;
+    transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s;
+    text-decoration:none;
+  }
+  .buy:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(191,217,221,0.16);}
+  .buy:active{transform:translateY(0);}
+  .buy-note{margin-top:14px;font-size:.66rem;letter-spacing:.16em;color:var(--steel-dim);text-transform:uppercase;text-align:center;}
+
+  /* ---------- story strip ---------- */
+  .story{border-top:1px solid var(--line-soft);}
+  .story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:10vh;border:1px solid var(--line);}
+  .story-cell{padding:48px 38px;border-right:1px solid var(--line);}
+  .story-cell:last-child{border-right:none;}
+  .story-cell .n{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--accent);letter-spacing:.2em;margin-bottom:18px;}
+  .story-cell h4{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.5rem;margin-bottom:12px;letter-spacing:.02em;}
+  .story-cell p{font-size:.86rem;color:var(--steel);}
+
+  /* ---------- faq ---------- */
+  .faq{border-top:1px solid var(--line-soft);max-width:880px;}
+  .faq-item{border-bottom:1px solid var(--line-soft);}
+  .faq-q{
+    width:100%;background:none;border:none;color:var(--frost);cursor:pointer;
+    display:flex;justify-content:space-between;align-items:center;gap:24px;
+    padding:26px 0;text-align:left;font-family:'Cormorant Garamond',serif;
+    font-size:1.35rem;font-weight:400;letter-spacing:.01em;
+  }
+  .faq-q .ic{font-family:'Jost',sans-serif;font-size:1.4rem;font-weight:300;color:var(--accent);transition:transform .4s;flex-shrink:0;}
+  .faq-q.open .ic{transform:rotate(45deg);}
+  .faq-a{max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1);}
+  .faq-a p{padding:0 0 26px;color:var(--steel);font-size:.92rem;max-width:62ch;}
+
+  /* ---------- contact ---------- */
+  .contact{border-top:1px solid var(--line-soft);text-align:center;}
+  .contact h2{margin-bottom:18px;}
+  .contact-mail{
+    display:inline-block;margin-top:10px;
+    font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,4vw,2.2rem);
+    color:var(--frost);text-decoration:none;letter-spacing:.04em;
+    border-bottom:1px solid var(--line);padding-bottom:4px;transition:border-color .4s,color .4s;
+  }
+  .contact-mail:hover{border-color:var(--accent);color:var(--accent);}
+  .socials{margin-top:38px;display:flex;gap:30px;justify-content:center;list-style:none;}
+  .socials a{color:var(--steel);text-decoration:none;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;transition:color .3s;}
+  .socials a:hover{color:var(--frost);}
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:40px 7vw;border-top:1px solid var(--line-soft);
+    display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;
+    font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--steel-dim);
+  }
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1);}
+  .reveal.in{opacity:1;transform:none;}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(34px);}to{opacity:1;transform:none;}}
+  @keyframes pulse{0%,100%{opacity:.3;}50%{opacity:.85;}}
+
+  /* ---------- responsive ---------- */
+  @media(max-width:860px){
+    .nav-links{
+      position:fixed;inset:0;background:rgba(12,12,13,0.97);backdrop-filter:blur(16px);
+      flex-direction:column;align-items:center;justify-content:center;gap:36px;
+      transform:translateX(100%);transition:transform .5s cubic-bezier(.16,1,.3,1);
+    }
+    .nav-links.open{transform:none;}
+    .nav-links a{font-size:1rem;}
+    .nav-toggle{display:block;z-index:60;}
+    .product{grid-template-columns:1fr;gap:48px;}
+    .story-grid{grid-template-columns:1fr;}
+    .story-cell{border-right:none;border-bottom:1px solid var(--line);}
+    .story-cell:last-child{border-bottom:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="brand serif">ICED</div>
+  <ul class="nav-links" id="navlinks">
+    <li><a href="#product" onclick="closeNav()">The Band</a></li>
+    <li><a href="#story" onclick="closeNav()">Ritual</a></li>
+    <li><a href="#faq" onclick="closeNav()">FAQ</a></li>
+    <li><a href="#contact" onclick="closeNav()">Contact</a></li>
+  </ul>
+  <button class="nav-toggle" id="navtoggle" aria-label="Open menu" onclick="toggleNav()">≡</button>
+</nav>
+
+<header>
+  <div class="hero-glow"></div>
+  <div class="hero-frame">
+    <div class="eyebrow">London · Summer · MMXXVI</div>
+    <h1 class="logo chrome">ICED</h1>
+    <div class="tagline">On My Wrist</div>
+    <div class="hero-rule"></div>
+  </div>
+  <div class="scroll-cue">Scroll</div>
+</header>
+
+<!-- PRODUCT -->
+<section id="product" class="product">
+  <div class="product-visual reveal">
+    <div class="ring"><span class="mono chrome">I</span></div>
+    <div class="photo-note">Product photography to be added</div>
+  </div>
+  <div class="product-info reveal">
+    <div class="sec-label">The Band</div>
+    <h3 class="serif">The Signature</h3>
+    <div class="sub">Cooling Wristband · Noir</div>
+    <div class="price serif">£12.00 <small>Free UK delivery over £25</small></div>
+    <ul class="specs">
+      <li><span>Cooling time</span><span>Up to 2 hours</span></li>
+      <li><span>To activate</span><span>Soak 10 minutes</span></li>
+      <li><span>Power</span><span>Water only · no freezer</span></li>
+      <li><span>Reusable</span><span>Indefinitely</span></li>
+      <li><span>Finish</span><span>Matte black · chrome mark</span></li>
+    </ul>
+    <!-- STRIPE: replace the href below with your Stripe Payment Link, then remove data-placeholder -->
+    <a class="buy" id="buybtn" href="#" data-placeholder="true" onclick="return buy(event)">
+      <span>Add to Bag</span>
+      <svg class="crystal" width="13" height="13" viewBox="0 0 13 13"><line x1="6.5" y1="1" x2="6.5" y2="12"/><line x1="1" y1="6.5" x2="12" y2="6.5"/><line x1="2.6" y1="2.6" x2="10.4" y2="10.4"/><line x1="10.4" y1="2.6" x2="2.6" y2="10.4"/></svg>
+    </a>
+    <div class="buy-note">Secure checkout via Stripe</div>
+  </div>
+</section>
+
+<!-- STORY / RITUAL -->
+<section id="story" class="story">
+  <div class="reveal">
+    <div class="sec-label">The Ritual</div>
+    <h2 class="serif">Ice, reimagined<br>for the wrist.</h2>
+    <p class="lede">Born for the handful of days Britain calls a heatwave. A cooling band dressed like fine jewellery, worn cold against the pulse. No ceremony. No freezer. Just ice, on your wrist.</p>
+  </div>
+  <div class="story-grid reveal">
+    <div class="story-cell">
+      <div class="n serif">I.</div>
+      <h4 class="serif">Soak</h4>
+      <p>Submerge in cold water for ten minutes. The core drinks it in and turns cold to the touch.</p>
+    </div>
+    <div class="story-cell">
+      <div class="n serif">II.</div>
+      <h4 class="serif">Wear</h4>
+      <p>Fasten it over the pulse point. Cool blood, cooler composure, for up to two hours.</p>
+    </div>
+    <div class="story-cell">
+      <div class="n serif">III.</div>
+      <h4 class="serif">Repeat</h4>
+      <p>When it warms, soak again. Endlessly reusable. One band, every summer.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq">
+  <div class="reveal">
+    <div class="sec-label">Questions</div>
+    <h2 class="serif">The fine print,<br>made plain.</h2>
+  </div>
+  <div class="reveal" style="margin-top:6vh;">
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">How does it actually cool? <span class="ic">+</span></button>
+      <div class="faq-a"><p>The band holds a water-activated cooling core. Soak it and the material holds the cold, releasing it slowly against your skin through evaporation. No gel packs, no electronics, no freezer required.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">How long does the cold last? <span class="ic">+</span></button>
+      <div class="faq-a"><p>Up to two hours per soak, depending on how hot it is around you. When it warms up, a quick dunk in cold water brings it straight back. There is no limit on how many times you can reactivate it.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Is it safe and reusable? <span class="ic">+</span></button>
+      <div class="faq-a"><p>Yes. The cooling core is non-toxic and the band is built to be used again and again across the season. It is a comfort accessory designed to help you feel cooler in the heat, not a medical device.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Will it fit me? <span class="ic">+</span></button>
+      <div class="faq-a"><p>The band is adjustable and designed to sit comfortably on most adult wrists. Full sizing details will appear here once final stock specifications are confirmed.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(this)">Delivery and returns? <span class="ic">+</span></button>
+      <div class="faq-a"><p>UK delivery details and the returns policy will be published here before launch. As standard we plan free UK delivery on orders over £25 and a straightforward returns window on unused items.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <div class="reveal">
+    <div class="sec-label" style="justify-content:center;">Contact</div>
+    <h2 class="serif">Say hello.</h2>
+    <p class="lede" style="margin:0 auto 10px;">Press, stockist enquiries, or just a question about staying cool. We read everything.</p>
+    <a class="contact-mail serif" href="mailto:hello@iced.example">hello@iced.example</a>
+    <ul class="socials">
+      <li><a href="#">Instagram</a></li>
+      <li><a href="#">TikTok</a></li>
+      <li><a href="#">Newsletter</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div>ICED · On My Wrist</div>
+  <div>© <span id="yr"></span> ICED. Crafted in London.</div>
+</footer>
+
+<script>
+  // year
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // nav scroll state
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', scrollY > 40);
+  });
+
+  // mobile nav
+  function toggleNav(){ document.getElementById('navlinks').classList.toggle('open'); }
+  function closeNav(){ document.getElementById('navlinks').classList.remove('open'); }
+
+  // faq accordion
+  function toggleFaq(btn){
+    const a = btn.nextElementSibling;
+    const open = btn.classList.contains('open');
+    document.querySelectorAll('.faq-q').forEach(q => { q.classList.remove('open'); q.nextElementSibling.style.maxHeight = null; });
+    if(!open){ btn.classList.add('open'); a.style.maxHeight = a.scrollHeight + 'px'; }
+  }
+
+  // buy button — placeholder until Stripe link is added
+  function buy(e){
+    const btn = document.getElementById('buybtn');
+    if(btn.dataset.placeholder === 'true'){
+      e.preventDefault();
+      alert('Checkout goes live once your Stripe payment link is added.\n\nIn the code, find the line marked "STRIPE:" and paste your Stripe Payment Link into the href, then delete data-placeholder="true".');
+      return false;
+    }
+    return true; // real link, let it through
+  }
+
+  // reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, { threshold:0.16 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
